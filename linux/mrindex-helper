@@ -1,0 +1,46 @@
+#!/usr/bin/python3 -I
+"""Leest als root de mappen van een schijf en geeft alleen de index terug (stdout). Schrijft zelf niets weg.
+
+Gestart via pkexec, zie data/io.github.boltsolusr.MrIndex.policy.
+"""
+import os
+import sys
+import threading
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+sys.dont_write_bytecode = True
+import core
+
+
+def main():
+    path, options = sys.argv[1], int(sys.argv[2]) & core.ARCHIVES
+    s = core.Scanner()
+    s.as_root = True
+
+    def watch():
+        while data := os.read(0, 4096):    # p = pauze, r = verder; stdin dicht: het venster is gestopt of afgesloten
+            s.pause(data.endswith(b"p"))
+        s.stop()
+    threading.Thread(target=watch, daemon=True).start()
+    done = threading.Event()
+
+    def progress():
+        while not done.wait(0.2):
+            print("P\t%d\t%d\t%d\t%s" % (s.count, s.bytes, s.errors, s.current.replace("\n", "?")), file=sys.stderr, flush=True)
+    sys.stderr.reconfigure(encoding="utf-8", errors="surrogateescape")
+    threading.Thread(target=progress, daemon=True).start()
+    try:
+        d = s.scan(path, "x", "", options)
+        if d is None:
+            return 1
+        core._write([d], sys.stdout.buffer)
+        sys.stdout.buffer.flush()
+        return 0
+    except Exception as ex:
+        print("E\t%s" % str(getattr(ex, "strerror", None) or ex).replace("\n", " "), file=sys.stderr, flush=True)
+        return 1
+    finally:
+        done.set()
+
+
+os._exit(main())

@@ -1,0 +1,354 @@
+nl	en	fr
+Naam	Name	Nom
+Grootte	Size	Taille
+Gewijzigd	Modified	Modifié
+Map	Folder	Dossier
+Schijf	Disk	Disque
+Catalogus	Catalog	Catalogue
+Help	Help	Aide
+Menu	Menu	Menu
+Nieuw...	New...	Nouveau...
+Openen...	Open...	Ouvrir...
+Opslaan als...	Save as...	Enregistrer sous...
+Versleuteling...	Encryption...	Chiffrement...
+Instellingen...	Settings...	Paramètres...
+Lijst exporteren naar CSV...	Export list to CSV...	Exporter la liste en CSV...
+Afsluiten	Exit	Quitter
+Toevoegen...	Add...	Ajouter...
+Index bijwerken	Update index	Mettre à jour l'index
+Eigenschappen...	Properties...	Propriétés...
+Leesfouten bekijken...	Show read errors...	Afficher les erreurs de lecture...
+Verwijderen uit catalogus...	Remove from catalog...	Retirer du catalogue...
+Zoektips	Search tips	Astuces de recherche
+Over Mr.index	About Mr.index	À propos de Mr.index
+Schijf toevoegen...	Add disk...	Ajouter un disque...
+Zoeken in alle schijven, bv.  vakantie *.jpg	Search all disks, e.g.  holiday *.jpg	Chercher dans tous les disques, p. ex.  vacances *.jpg
+Elke grootte	Any size	Toutes les tailles
+> 1 MB	> 1 MB	> 1 Mo
+> 10 MB	> 10 MB	> 10 Mo
+> 100 MB	> 100 MB	> 100 Mo
+> 1 GB	> 1 GB	> 1 Go
+> 4 GB	> 4 GB	> 4 Go
+B	B	o
+KB	KB	Ko
+MB	MB	Mo
+GB	GB	Go
+TB	TB	To
+PB	PB	Po
+Alle schijven	All disks	Tous les disques
+Wissen	Clear	Effacer
+Alle types	All types	Tous les types
+Mappen	Folders	Dossiers
+Afbeeldingen	Images	Images
+Video	Video	Vidéo
+Audio	Audio	Audio
+Documenten	Documents	Documents
+Archieven	Archives	Archives
+Programma's	Programs	Programmes
+Tonen in Verkenner	Show in Explorer	Afficher dans l'Explorateur
+Tonen in bestandsbeheer	Show in file manager	Afficher dans le gestionnaire de fichiers
+Openen	Open	Ouvrir
+Ga naar map in catalogus	Go to folder in catalog	Aller au dossier dans le catalogue
+Pad kopiëren	Copy path	Copier le chemin
+De laatst gebruikte catalogus is niet gevonden:\n{0}	The last used catalog was not found:\n{0}	Le dernier catalogue utilisé est introuvable :\n{0}
+Open de catalogus via het menu als het bestand verplaatst is.	If the file was moved, open the catalog from the menu.	Si le fichier a été déplacé, ouvrez le catalogue par le menu.
+Mijn schijven	My disks	Mes disques
+Schijven	Disks	Disques
+sleutels	keys	cles
+Kan de catalogus niet openen:\n{0}	Cannot open the catalog:\n{0}	Impossible d'ouvrir le catalogue :\n{0}
+Kan de catalogus niet openen	Cannot open the catalog	Impossible d'ouvrir le catalogue
+Er staat nog een vorige versie naast: {0}	A previous version is still next to it: {0}	Une version précédente se trouve encore à côté : {0}
+Het catalogusbestand is intussen door een ander venster of programma gewijzigd:\n{0}	The catalog file has meanwhile been changed by another window or program:\n{0}	Le fichier du catalogue a été modifié entre-temps par une autre fenêtre ou un autre programme :\n{0}
+Toch overschrijven met deze versie?	Overwrite it with this version anyway?	L'écraser quand même avec cette version ?
+Opslaan is mislukt:\n{0}	Saving failed:\n{0}	Échec de l'enregistrement :\n{0}
+Opslaan is mislukt	Saving failed	Échec de l'enregistrement
+Kies een andere plaats.	Choose another location.	Choisissez un autre emplacement.
+Mr.index-catalogus	Mr.index catalog	Catalogue Mr.index
+Reservekopie	Backup copy	Copie de sauvegarde
+Nieuwe catalogus	New catalog	Nouveau catalogue
+Nieuwe catalogus...	New catalog...	Nouveau catalogue...
+Catalogus openen	Open catalog	Ouvrir un catalogue
+Catalogus openen...	Open catalog...	Ouvrir un catalogue...
+Catalogus opslaan als	Save catalog as	Enregistrer le catalogue sous
+Het wachtwoord is gewijzigd.	The password has been changed.	Le mot de passe a été modifié.
+Vervang ook je reservekopie van het sleutelbestand: een oude kopie werkt nog met het oude wachtwoord.	Replace your backup copy of the key file too: an old copy still works with the old password.	Remplacez aussi votre copie de sauvegarde du fichier clé : une ancienne copie fonctionne encore avec l'ancien mot de passe.
+Wijzigen is mislukt:\n{0}	Changing failed:\n{0}	Échec de la modification :\n{0}
+Het oude wachtwoord blijft gelden.	The old password remains valid.	L'ancien mot de passe reste valable.
+Versleuteling uitzetten?	Turn off encryption?	Désactiver le chiffrement ?
+Iedereen met dit bestand kan de catalogus dan lezen.	Anyone with this file will then be able to read the catalog.	Toute personne ayant ce fichier pourra alors lire le catalogue.
+Uitzetten	Turn off	Désactiver
+De versleuteling is uitgezet.	Encryption has been turned off.	Le chiffrement a été désactivé.
+De catalogus is opnieuw voor iedereen leesbaar.	The catalog can be read by anyone again.	Le catalogue est de nouveau lisible par tous.
+Waar bewaar je het sleutelbestand?	Where do you want to keep the key file?	Où voulez-vous conserver le fichier clé ?
+Sleutelbestand	Key file	Fichier clé
+Alle bestanden	All files	Tous les fichiers
+Dat bestand bestaat al. Kies een nieuwe naam: het kan de sleutel van een andere catalogus zijn.	That file already exists. Choose a new name: it may be the key of another catalog.	Ce fichier existe déjà. Choisissez un nouveau nom : il peut s'agir de la clé d'un autre catalogue.
+Dat bestand bestaat al	That file already exists	Ce fichier existe déjà
+Kies een nieuwe naam: het kan de sleutel van een andere catalogus zijn.	Choose a new name: it may be the key of another catalog.	Choisissez un nouveau nom : il peut s'agir de la clé d'un autre catalogue.
+Andere naam...	Other name...	Autre nom...
+Andere map...	Other folder...	Autre dossier...
+Kies een andere map	Choose another folder	Choisissez un autre dossier
+Kies een andere map.	Choose another folder.	Choisissez un autre dossier.
+Het sleutelbestand kon niet gemaakt worden:\n{0}	The key file could not be created:\n{0}	Le fichier clé n'a pas pu être créé :\n{0}
+De catalogus is versleuteld.	The catalog is encrypted.	Le catalogue est chiffré.
+Maak nu een reservekopie van het sleutelbestand, bijvoorbeeld op een USB-stick:\n{0}	Now make a backup copy of the key file, for example on a USB stick:\n{0}	Faites maintenant une copie de sauvegarde du fichier clé, par exemple sur une clé USB :\n{0}
+Stond de catalogus al in een cloudmap? Dan bewaart die dienst mogelijk nog oudere, leesbare versies. Wis die daar zelf.	Was the catalog already in a cloud folder? That service may still keep older, readable versions. Delete them there yourself.	Le catalogue était-il déjà dans un dossier cloud ? Ce service conserve peut-être encore d'anciennes versions lisibles. Supprimez-les vous-même.
+Dit is de map voor sleutelbestanden. Bewaar catalogi en sleutels apart.	This is the folder for key files. Keep catalogs and keys apart.	Ceci est le dossier des fichiers clés. Conservez les catalogues et les clés séparément.
+Niet opgeslagen	Not saved	Non enregistré
+versleuteld	encrypted	chiffré
+Zoeken...	Searching...	Recherche...
+Er is geen catalogus geopend.	No catalog is open.	Aucun catalogue n'est ouvert.
+Open een catalogus via het menu, of begin een nieuwe.	Open a catalog from the menu, or start a new one.	Ouvrez un catalogue par le menu, ou commencez-en un nouveau.
+Nog geen schijven in deze catalogus.	No disks in this catalog yet.	Pas encore de disques dans ce catalogue.
+Sluit een USB-stick of schijf aan en klik op "Schijf toevoegen".	Connect a USB stick or disk and click "Add disk".	Branchez une clé USB ou un disque et cliquez sur « Ajouter un disque ».
+Niets gevonden.	Nothing found.	Aucun résultat.
+Deze map is leeg.	This folder is empty.	Ce dossier est vide.
+{0} schijf, {1} bestanden, {2}	{0} disk, {1} files, {2}	{0} disque, {1} fichiers, {2}
+{0} schijven, {1} bestanden, {2}	{0} disks, {1} files, {2}	{0} disques, {1} fichiers, {2}
+ligt in: {0}	kept in: {0}	rangé dans : {0}
+aangesloten op {0}	connected at {0}	connecté sur {0}
+{0} resultaat	{0} result	{0} résultat
+{0} resultaten	{0} results	{0} résultats
+{0}: {1} bestanden in {2} mappen, {3}	{0}: {1} files in {2} folders, {3}	{0} : {1} fichiers dans {2} dossiers, {3}
+{0} vrij	{0} free	{0} libres
+geïndexeerd op {0}	indexed on {0}	indexé le {0}
+{0} leesfout	{0} read error	{0} erreur de lecture
+{0} leesfouten	{0} read errors	{0} erreurs de lecture
+"{0}" is niet aangesloten.	"{0}" is not connected.	« {0} » n'est pas connecté.
+Bewaarplaats: {0}	Kept in: {0}	Emplacement : {0}
+Pad: {0}	Path: {0}	Chemin : {0}
+Niet meer gevonden op de schijf:\n{0}	No longer found on the disk:\n{0}	Introuvable sur le disque :\n{0}
+Werk de index van deze schijf bij.	Update the index of this disk.	Mettez à jour l'index de ce disque.
+Openen is mislukt	Opening failed	Échec de l'ouverture
+Deze schijf staat al in de catalogus als "{0}".	This disk is already in the catalog as "{0}".	Ce disque est déjà dans le catalogue sous le nom « {0} ».
+Bijwerken	Update	Mettre à jour
+Apart toevoegen	Add separately	Ajouter séparément
+Kies eerst links een schijf.	First choose a disk on the left.	Choisissez d'abord un disque à gauche.
+Je vindt ze in het menu onder "Leesfouten bekijken".	You can find them in the menu under "Show read errors".	Vous les trouverez dans le menu sous « Afficher les erreurs de lecture ».
+"{0}" uit de catalogus verwijderen?	Remove "{0}" from the catalog?	Retirer « {0} » du catalogue ?
+Aan de bestanden op de schijf zelf verandert niets.	The files on the disk itself are not changed.	Les fichiers sur le disque lui-même ne changent pas.
+Verwijderen	Remove	Retirer
+Geen leesfouten op deze schijf.	No read errors on this disk.	Aucune erreur de lecture sur ce disque.
+... en nog {0}	... and {0} more	... et {0} de plus
+Leesfouten	Read errors	Erreurs de lecture
+De lijst is leeg.	The list is empty.	La liste est vide.
+Lijst exporteren	Export list	Exporter la liste
+lijst	list	liste
+Bewaarplaats	Kept in	Emplacement
+Grootte (bytes)	Size (bytes)	Taille (octets)
+{0} regels geëxporteerd naar {1}	{0} rows exported to {1}	{0} lignes exportées vers {1}
+Exporteren is mislukt:\n{0}	Exporting failed:\n{0}	Échec de l'exportation :\n{0}
+vakantie 2019\n    beide woorden, in de naam of in een bovenliggende map	holiday 2019\n    both words, in the name or in a parent folder	vacances 2019\n    les deux mots, dans le nom ou dans un dossier parent
+"mijn vakantie"\n    exact deze woordgroep	"my holiday"\n    exactly this phrase	"mes vacances"\n    exactement cette expression
+vakantie *.jpg\n    * = eender wat, ? = één teken	holiday *.jpg\n    * = anything, ? = one character	vacances *.jpg\n    * = n'importe quoi, ? = un caractère
+vakantie -2019\n    zonder 2019 in naam of map	holiday -2019\n    without 2019 in the name or folder	vacances -2019\n    sans 2019 dans le nom ou le dossier
+Schijfnaam en bewaarplaats tellen mee: "doos3 *.mkv" werkt ook.	Disk name and storage place count too: "box3 *.mkv" also works.	Le nom et l'emplacement du disque comptent aussi : "boîte3 *.mkv" fonctionne également.
+Ctrl+F zoeken, Esc wissen, Backspace map omhoog, F5 index bijwerken.\nGroen schijficoon = nu aangesloten.	Ctrl+F search, Esc clear, Backspace folder up, F5 update index.\nGreen disk icon = connected now.	Ctrl+F chercher, Échap effacer, Retour arrière dossier parent, F5 mettre à jour l'index.\nIcône de disque verte = connecté maintenant.
+Ctrl+F zoeken, Esc wissen, Alt+Omhoog map omhoog, F5 index bijwerken.\nGroene stip = nu aangesloten.	Ctrl+F search, Esc clear, Alt+Up folder up, F5 update index.\nGreen dot = connected now.	Ctrl+F chercher, Échap effacer, Alt+Haut dossier parent, F5 mettre à jour l'index.\nPoint vert = connecté maintenant.
+Annuleren	Cancel	Annuler
+Sluiten	Close	Fermer
+OK	OK	OK
+Archieven indexeren (zip, rar, 7z, tar, iso...)	Index archives (zip, rar, 7z, tar, iso...)	Indexer les archives (zip, rar, 7z, tar, iso...)
+Archieven indexeren (nu alleen zip; installeer 7-Zip voor rar, 7z...)	Index archives (zip only for now; install 7-Zip for rar, 7z...)	Indexer les archives (zip seulement ; installez 7-Zip pour rar, 7z...)
+Wachtwoord vragen	Ask for the password	Demander le mot de passe
+Archief overslaan	Skip the archive	Ignorer l'archive
+Overslaan en verdergaan	Skip and continue	Ignorer et continuer
+Telkens vragen	Ask each time	Demander à chaque fois
+Bij wachtwoord	If password-protected	Si mot de passe
+Bij leesfouten	On read errors	En cas d'erreur
+Instellingen	Settings	Paramètres
+Opslaan	Save	Enregistrer
+Map voor catalogi	Folder for catalogs	Dossier des catalogues
+Map voor sleutelbestanden	Folder for key files	Dossier des fichiers clés
+Taal	Language	Langue
+Automatisch (taal van het systeem)	Automatic (system language)	Automatique (langue du système)
+Startscherm tonen	Show splash screen	Afficher l'écran de démarrage
+Dit zijn de voorgestelde mappen; bij het aanmaken kun je telkens een andere kiezen. Zet de sleutels in een map die niet naar de cloud gesynchroniseerd wordt.	These are the suggested folders; you can choose another one each time you create a file. Keep the keys in a folder that is not synced to the cloud.	Ce sont les dossiers proposés ; vous pouvez en choisir un autre à chaque création. Placez les clés dans un dossier qui n'est pas synchronisé avec le cloud.
+Versleutelde catalogus	Encrypted catalog	Catalogue chiffré
+Wachtwoord	Password	Mot de passe
+Kiezen...	Choose...	Choisir...
+Sleutelbestand kiezen	Choose key file	Choisir le fichier clé
+Dat sleutelbestand hoort bij een andere catalogus.	That key file belongs to another catalog.	Ce fichier clé appartient à un autre catalogue.
+Dat wachtwoord klopt niet.	That password is not correct.	Ce mot de passe est incorrect.
+Dat wachtwoord klopt niet. Probeer opnieuw	That password is not correct. Try again	Ce mot de passe est incorrect. Réessayez
+Versleuteling	Encryption	Chiffrement
+Wachtwoord wijzigen	Change password	Changer le mot de passe
+Versleutelen...	Encrypt...	Chiffrer...
+Deze catalogus is versleuteld. Sleutelbestand:\n{0}	This catalog is encrypted. Key file:\n{0}	Ce catalogue est chiffré. Fichier clé :\n{0}
+De catalogus wordt versleuteld met een eigen sleutelbestand. Om ze te openen heb je dan drie dingen nodig: de catalogus, het sleutelbestand en je wachtwoord.	The catalog is encrypted with its own key file. Opening it then takes three things: the catalog, the key file and your password.	Le catalogue est chiffré avec son propre fichier clé. Pour l'ouvrir, il faut alors trois choses : le catalogue, le fichier clé et votre mot de passe.
+Nieuw wachtwoord	New password	Nouveau mot de passe
+Herhaal	Repeat	Répéter
+Versleuteling uitzetten...	Turn off encryption...	Désactiver le chiffrement...
+Minstens 8 tekens.	At least 8 characters.	Au moins 8 caractères.
+De twee wachtwoorden zijn verschillend.	The two passwords are different.	Les deux mots de passe sont différents.
+Zonder sleutelbestand of wachtwoord is de catalogus niet meer te openen: er is geen achterdeur.	Without the key file or the password the catalog can no longer be opened: there is no back door.	Sans le fichier clé ou le mot de passe, le catalogue ne peut plus être ouvert : il n'y a pas de porte dérobée.
+Eigenschappen	Properties	Propriétés
+Bij het bijwerken	When updating	Lors de la mise à jour
+Schijf toevoegen	Add disk	Ajouter un disque
+Indexeren	Index	Indexer
+Station	Drive	Lecteur
+Label	Label	Étiquette
+Type	Type	Type
+Alleen een map kiezen...	Choose just a folder...	Choisir seulement un dossier...
+optioneel, bv. doos 3 in de kelder	optional, e.g. box 3 in the basement	facultatif, p. ex. boîte 3 à la cave
+Geen aangesloten schijven gevonden	No connected disks found	Aucun disque connecté trouvé
+Staat je schijf er niet bij? Open ze dan eerst in Bestanden.	Is your disk not listed? Open it in Files first.	Votre disque n'est pas dans la liste ? Ouvrez-le d'abord dans Fichiers.
+Welke map wil je indexeren?	Which folder do you want to index?	Quel dossier voulez-vous indexer ?
+Systeemschijf	System disk	Disque système
+Schijf {0}	Disk {0}	Disque {0}
+Indexeren: {0}	Indexing: {0}	Indexation : {0}
+Indexeren is mislukt	Indexing failed	Échec de l'indexation
+{0} items gevonden	{0} items found	{0} éléments trouvés
+Wachtwoord nodig	Password needed	Mot de passe requis
+Dit archief is beveiligd met een wachtwoord	This archive is protected with a password	Cette archive est protégée par un mot de passe
+Archief met wachtwoord	Archive with password	Archive avec mot de passe
+Wachtwoord tonen	Show password	Afficher le mot de passe
+Overslaan	Skip	Ignorer
+Alle met wachtwoord overslaan	Skip all with a password	Ignorer toutes celles avec mot de passe
+Leesfout	Read error	Erreur de lecture
+Alle fouten overslaan	Skip all errors	Ignorer toutes les erreurs
+Alle overslaan	Skip all	Tout ignorer
+Opnieuw proberen	Try again	Réessayer
+Stoppen	Stop	Arrêter
+Catalogus intussen gewijzigd	Catalog changed meanwhile	Catalogue modifié entre-temps
+Overschrijven	Overwrite	Écraser
+Nu aangesloten	Connected now	Connecté maintenant
+Doorzoekbare catalogus van je schijven en USB-sticks	Searchable catalog of your disks and USB sticks	Catalogue de vos disques et clés USB, avec recherche
+USB / verwisselbaar	USB / removable	USB / amovible
+CD / DVD	CD / DVD	CD / DVD
+Netwerk	Network	Réseau
+Overig	Other	Autre
+De schijf is tijdens het indexeren losgekoppeld. Er is niets gewijzigd in de catalogus.	The disk was disconnected while indexing. Nothing has changed in the catalog.	Le disque a été déconnecté pendant l'indexation. Rien n'a changé dans le catalogue.
+Dit is geen Mr.index-catalogus.	This is not a Mr.index catalog.	Ceci n'est pas un catalogue Mr.index.
+Deze catalogus is gemaakt met een nieuwere versie van Mr.index.	This catalog was made with a newer version of Mr.index.	Ce catalogue a été créé avec une version plus récente de Mr.index.
+Het catalogusbestand is onvolledig of beschadigd.	The catalog file is incomplete or damaged.	Le fichier du catalogue est incomplet ou endommagé.
+Dit is geen sleutelbestand van Mr.index.	This is not a Mr.index key file.	Ceci n'est pas un fichier clé de Mr.index.
+Dit sleutelbestand is gemaakt met een nieuwere versie van Mr.index.	This key file was made with a newer version of Mr.index.	Ce fichier clé a été créé avec une version plus récente de Mr.index.
+Het sleutelbestand is onvolledig of beschadigd.	The key file is incomplete or damaged.	Le fichier clé est incomplet ou endommagé.
+Een sleutelbestand mag niet in de programmamap staan.	A key file must not be in the program folder.	Un fichier clé ne peut pas se trouver dans le dossier du programme.
+Een sleutelbestand mag niet bij de catalogi staan ({0}): dan wordt het mee gesynchroniseerd.	A key file must not be with the catalogs ({0}): it would be synced along with them.	Un fichier clé ne peut pas se trouver avec les catalogues ({0}) : il serait synchronisé avec eux.
+In deze map staan catalogi. Bewaar het sleutelbestand ergens anders.	This folder contains catalogs. Keep the key file somewhere else.	Ce dossier contient des catalogues. Conservez le fichier clé ailleurs.
+In of onder deze map staan sleutelbestanden ({0}). Bewaar catalogi en sleutels apart.	There are key files in or below this folder ({0}). Keep catalogs and keys apart.	Il y a des fichiers clés dans ou sous ce dossier ({0}). Conservez les catalogues et les clés séparément.
+{0} archieven (rar, 7z, tar, iso...) niet bekeken: 7-Zip is niet geïnstalleerd	{0} archives (rar, 7z, tar, iso...) not read: 7-Zip is not installed	{0} archives (rar, 7z, tar, iso...) non lues : 7-Zip n'est pas installé
+archief niet leesbaar: {0}	archive cannot be read: {0}	archive illisible : {0}
+met wachtwoord beveiligd, overgeslagen	password-protected, skipped	protégée par mot de passe, ignorée
+7-Zip geeft fout {0}	7-Zip reports error {0}	7-Zip signale l'erreur {0}
+Kan {0} niet lezen.	Cannot read {0}.	Impossible de lire {0}.
+Versleuteling is mislukt ({0}).	Encryption failed ({0}).	Échec du chiffrement ({0}).
+Automatisch bewaard	Saved automatically	Enregistré automatiquement
+Automatisch bewaard in: {0}	Saved automatically in: {0}	Enregistré automatiquement dans : {0}
+NIET BEWAARD	NOT SAVED	NON ENREGISTRÉ
+De catalogus is nog niet bewaard.	The catalog has not been saved yet.	Le catalogue n'est pas encore enregistré.
+Als je nu verdergaat, ben je de laatste wijzigingen kwijt.	If you continue now, the latest changes are lost.	Si vous continuez maintenant, les dernières modifications seront perdues.
+Bewaren...	Save...	Enregistrer...
+Niet bewaren	Don't save	Ne pas enregistrer
+Bewaren in	Save in	Enregistrer dans
+Een nieuwe catalogus...	A new catalog...	Un nouveau catalogue...
+Een andere bestaande catalogus...	Another existing catalog...	Un autre catalogue existant...
+Deze map standaard gebruiken voor nieuwe catalogi	Use this folder by default for new catalogs	Utiliser ce dossier par défaut pour les nouveaux catalogues
+Nieuwe catalogi komen standaard in {0}, tenzij je bij het aanmaken iets anders kiest.	New catalogs go to {0} by default, unless you choose something else when creating them.	Les nouveaux catalogues vont par défaut dans {0}, sauf si vous choisissez autre chose lors de la création.
+Index openen...	Open index...	Ouvrir un index...
+Index openen	Open index	Ouvrir un index
+Kopie bewaren als...	Save copy as...	Enregistrer une copie sous...
+Kopie bewaren als	Save copy as	Enregistrer une copie sous
+Dit zijn de voorgestelde mappen; per schijf kun je een andere kiezen. Zet de sleutels in een map die niet naar de cloud gesynchroniseerd wordt.	These are the suggested folders; you can choose another one for each disk. Keep the keys in a folder that is not synced to the cloud.	Ce sont les dossiers proposés ; vous pouvez en choisir un autre pour chaque disque. Placez les clés dans un dossier qui n'est pas synchronisé avec le cloud.
+Map voor indexen	Folder for indexes	Dossier des index
+Elke schijf krijgt een eigen indexbestand, standaard in {0}. Je kunt per schijf een andere plaats kiezen.	Each disk gets its own index file, by default in {0}. You can choose another place for each disk.	Chaque disque reçoit son propre fichier d'index, par défaut dans {0}. Vous pouvez choisir un autre emplacement pour chaque disque.
+Deze map voortaan standaard gebruiken	Use this folder by default from now on	Utiliser désormais ce dossier par défaut
+Dat bestand hoort al bij een andere schijf.	That file already belongs to another disk.	Ce fichier appartient déjà à un autre disque.
+Indexen verplaatsen?	Move the indexes?	Déplacer les index ?
+Er staan {0} indexen in de vorige map:\n{1}	There are {0} indexes in the previous folder:\n{1}	Il y a {0} index dans le dossier précédent :\n{1}
+Laten staan	Leave them there	Les laisser
+Verplaatsen	Move	Déplacer
+Indexen niet gevonden	Indexes not found	Index introuvables
+Deze indexbestanden zijn er niet meer:\n{0}	These index files are no longer there:\n{0}	Ces fichiers d'index n'existent plus :\n{0}
+Niet meer zoeken	Stop looking for them	Ne plus les chercher
+Niet alle indexen konden geopend worden	Not all indexes could be opened	Tous les index n'ont pas pu être ouverts
+Vergrendeld: {0}	Locked: {0}	Verrouillés : {0}
+Het indexbestand wordt niet meer geladen en krijgt de extensie .bak. Aan de bestanden op de schijf zelf verandert niets.	The index file is no longer loaded and gets the extension .bak. The files on the disk itself are not changed.	Le fichier d'index n'est plus chargé et reçoit l'extension .bak. Les fichiers sur le disque lui-même ne changent pas.
+"{0}" verwijderen uit Mr.index?	Remove "{0}" from Mr.index?	Retirer « {0} » de Mr.index ?
+Nog geen schijven geïndexeerd.	No disks indexed yet.	Aucun disque indexé pour l'instant.
+Nog niet bewaard: {0}	Not saved yet: {0}	Pas encore enregistré : {0}
+Je indexen zijn versleuteld. Sleutelbestand:\n{0}	Your indexes are encrypted. Key file:\n{0}	Vos index sont chiffrés. Fichier clé :\n{0}
+Al je indexen worden versleuteld met één sleutelbestand. Om ze te openen heb je dan drie dingen nodig: de indexbestanden, het sleutelbestand en je wachtwoord.	All your indexes are encrypted with one key file. Opening them then takes three things: the index files, the key file and your password.	Tous vos index sont chiffrés avec un seul fichier clé. Pour les ouvrir, il faut alors trois choses : les fichiers d'index, le fichier clé et votre mot de passe.
+Niet versleuteld: {0}	Not encrypted: {0}	Non chiffrés : {0}
+Ook de andere indexen versleutelen	Encrypt the other indexes too	Chiffrer aussi les autres index
+Je indexen zijn versleuteld.	Your indexes are encrypted.	Vos index sont chiffrés.
+Stonden ze al in een cloudmap? Dan bewaart die dienst mogelijk nog oudere, leesbare versies. Wis die daar zelf.	Were they already in a cloud folder? That service may still keep older, readable versions. Delete them there yourself.	Étaient-ils déjà dans un dossier cloud ? Ce service conserve peut-être encore d'anciennes versions lisibles. Supprimez-les vous-même.
+Iedereen met deze bestanden kan je indexen dan lezen.	Anyone with these files will then be able to read your indexes.	Toute personne ayant ces fichiers pourra alors lire vos index.
+Je indexen zijn opnieuw voor iedereen leesbaar.	Your indexes can be read by anyone again.	Vos index sont de nouveau lisibles par tous.
+Versleutelde index	Encrypted index	Index chiffré
+Indexbestand	Index file	Fichier d'index
+Als beheerder indexeren (vraagt je wachtwoord)	Index as administrator (asks for your password)	Indexer en tant qu'administrateur (demande votre mot de passe)
+Zonder beheerdersrechten worden afgeschermde mappen overgeslagen.	Without administrator rights, protected folders are skipped.	Sans droits d'administrateur, les dossiers protégés sont ignorés.
+Herstarten als administrator	Restart as administrator	Redémarrer en tant qu'administrateur
+Je hebt geen toestemming gegeven om als beheerder te indexeren.	You did not give permission to index as administrator.	Vous n'avez pas autorisé l'indexation en tant qu'administrateur.
+{0} archieven (rar, 7z, tar, iso...) niet bekeken: dat gebeurt om veiligheidsredenen niet als beheerder	{0} archives (rar, 7z, tar, iso...) not read: for safety this is not done as administrator	{0} archives (rar, 7z, tar, iso...) non lues : par sécurité, cela ne se fait pas en tant qu'administrateur
+Alle aangesloten schijven bijwerken	Update all connected disks	Mettre à jour tous les disques connectés
+Geen enkele geïndexeerde schijf is nu aangesloten.	None of the indexed disks is connected now.	Aucun des disques indexés n'est connecté actuellement.
+Aanwijzen...	Locate...	Localiser...
+Is de schijf wel aangesloten, maar geformatteerd of gekopieerd naar een nieuwe? Wijs dan aan waar ze nu staat.	Is the disk connected after all, but formatted or copied to a new one? Then show where it is now.	Le disque est-il bien connecté, mais formaté ou copié vers un nouveau ? Indiquez alors où il se trouve.
+Waar staat "{0}" nu?	Where is "{0}" now?	Où se trouve « {0} » maintenant ?
+Index	Index	Index
+Index bewaren als	Save index as	Enregistrer l'index sous
+Nog niet bewaard	Not saved yet	Pas encore enregistré
+Niet alle indexen konden geopend worden:	Not all indexes could be opened:	Tous les index n'ont pas pu être ouverts :
+Thema	Theme	Thème
+Automatisch (zoals het systeem)	Automatic (same as the system)	Automatique (comme le système)
+Licht	Light	Clair
+Donker	Dark	Sombre
+Deze index is onvolledig: niet alles op de schijf was leesbaar ({0}).	This index is incomplete: not everything on the disk could be read ({0}).	Cet index est incomplet : tout le disque n'a pas pu être lu ({0}).
+ONVOLLEDIG: {0}	INCOMPLETE: {0}	INCOMPLET : {0}
+onvolledig	incomplete	incomplet
+Welke index wil je houden?	Which index do you want to keep?	Quel index voulez-vous garder ?
+Bij het bijwerken van "{0}" kwamen er leesfouten bij. De nieuwe index is dus onvolledig.	New read errors occurred while updating "{0}", so the new index is incomplete.	De nouvelles erreurs de lecture sont apparues lors de la mise à jour de « {0} ». Le nouvel index est donc incomplet.
+Oude index: {0} bestanden, geïndexeerd op {1}\nNieuwe index: {2} bestanden, {3}	Old index: {0} files, indexed on {1}\nNew index: {2} files, {3}	Ancien index : {0} fichiers, indexé le {1}\nNouvel index : {2} fichiers, {3}
+Oude index houden	Keep old index	Garder l'ancien index
+Nieuwe index gebruiken	Use new index	Utiliser le nouvel index
+Er wordt nog geïndexeerd.	Indexing is still running.	L'indexation est encore en cours.
+Als je nu afsluit, wordt de index waar hij mee bezig is niet bewaard.	If you quit now, the index in progress will not be saved.	Si vous quittez maintenant, l'index en cours ne sera pas enregistré.
+Stoppen en afsluiten	Stop and quit	Arrêter et quitter
+Verder indexeren	Keep indexing	Continuer l'indexation
+Wacht tot het indexeren klaar is.	Wait until indexing has finished.	Attendez la fin de l'indexation.
+Daarna kun je de taal wijzigen.	You can change the language after that.	Vous pourrez ensuite changer la langue.
+Deze schijf wordt nu geïndexeerd.	This disk is being indexed.	Ce disque est en cours d'indexation.
+Stop het indexeren eerst.	Stop indexing first.	Arrêtez d'abord l'indexation.
+nog {0} in de wachtrij	{0} more in the queue	encore {0} en attente
+Oude index gehouden	Old index kept	Ancien index conservé
+{0} bestanden geïndexeerd in {1}	{0} files indexed in {1}	{0} fichiers indexés en {1}
+Gestopt: {0}	Stopped: {0}	Arrêté : {0}
+Mislukt: {0}	Failed: {0}	Échec : {0}
+Klaar, maar onvolledig: {0}	Finished, but incomplete: {0}	Terminé, mais incomplet : {0}
+Klaar: {0}	Finished: {0}	Terminé : {0}
+Er is niets bewaard. Een bestaande index blijft zoals hij was.	Nothing was saved. An existing index stays as it was.	Rien n'a été enregistré. Un index existant reste inchangé.
+Klaar: {0} van {1} schijven geïndexeerd	Finished: {0} of {1} disks indexed	Terminé : {0} disques sur {1} indexés
+gestopt	stopped	arrêté
+Daarna kun je de taal of het thema wijzigen.	You can change the language or theme after that.	Vous pourrez ensuite changer la langue ou le thème.
+Bijwerken: {0}	Updating: {0}	Mise à jour : {0}
+Bijwerken gepauzeerd: {0}	Update paused: {0}	Mise à jour en pause : {0}
+Indexeren gepauzeerd: {0}	Indexing paused: {0}	Indexation en pause : {0}
+Verder met bijwerken	Resume update	Reprendre la mise à jour
+Verder met indexeren	Resume indexing	Reprendre l'indexation
+Bijwerken pauzeren	Pause update	Mettre la mise à jour en pause
+Indexeren pauzeren	Pause indexing	Mettre l'indexation en pause
+Bijwerken stoppen	Stop update	Arrêter la mise à jour
+Indexeren stoppen	Stop indexing	Arrêter l'indexation
+Bijgewerkt: {0}	Updated: {0}	Mis à jour : {0}
+Bijgewerkt, maar onvolledig: {0}	Updated, but incomplete: {0}	Mis à jour, mais incomplet : {0}
+vorige index: {0} bestanden	previous index: {0} files	index précédent : {0} fichiers
+Alles bijwerken	Update all	Tout mettre à jour
+Verder	Resume	Reprendre
+Pauze	Pause	Pause
+niet aangesloten	not connected	non connecté
+{0} bestanden in {1} mappen, {2}	{0} files in {1} folders, {2}	{0} fichiers dans {1} dossiers, {2}
+{0} vrij van {1}	{0} free of {1}	{0} libres sur {1}
+{0} van {1} schijven aangesloten	{0} of {1} disks connected	{0} disques sur {1} connectés
+{0} bestanden, {1}	{0} files, {1}	{0} fichiers, {1}
+{0} onvolledig	{0} incomplete	{0} incomplets
+{0} per seconde	{0} per second	{0} par seconde
+nog ongeveer {0}	about {0} left	encore environ {0}
+{0} mappen	{0} folders	{0} dossiers
+minder dan 1 seconde	less than 1 second	moins d'une seconde
+{0} nieuw, {1} verdwenen, {2} gewijzigd	{0} added, {1} removed, {2} changed	{0} ajoutés, {1} disparus, {2} modifiés
+geen wijzigingen	no changes	aucune modification
+Naar schijf	Go to disk	Aller au disque

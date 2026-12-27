@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Mr.index
+GenericName=Disk catalog
+GenericName[nl]=Schijfcatalogus
+Comment=Searchable catalog of your disks and USB drives
+Comment[nl]=Doorzoekbare catalogus van je schijven en USB-sticks
+Exec=mrindex %f
+Icon=io.github.boltsolusr.MrIndex
+Terminal=false
+Categories=Utility;FileTools;
+Keywords=disk;usb;catalog;index;search;offline;schijf;catalogus;zoeken;
+MimeType=application/x-mrindex-catalog;
+StartupNotify=true

@@ -1,0 +1,10 @@
+#!/usr/bin/python3
+"""Start Mr.index, geinstalleerd of rechtstreeks uit de broncode."""
+import os
+import sys
+
+here = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, here if os.path.exists(os.path.join(here, "ui.py")) else "/usr/share/mrindex")
+import ui
+
+sys.exit(ui.main())

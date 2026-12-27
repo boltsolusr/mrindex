@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <action id="io.github.boltsolusr.MrIndex.index">
+    <description>Index a disk as administrator</description>
+    <message>Mr.index wants to read all folders of this disk as administrator</message>
+    <message xml:lang="nl">Mr.index wil als beheerder alle mappen van deze schijf lezen</message>
+    <message xml:lang="fr">Mr.index veut lire tous les dossiers de ce disque en tant qu'administrateur</message>
+    <icon_name>io.github.boltsolusr.MrIndex</icon_name>
+    <defaults><allow_any>auth_admin</allow_any><allow_inactive>auth_admin</allow_inactive><allow_active>auth_admin</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/share/mrindex/mrindex-helper</annotate>
+  </action>
+</policyconfig>
