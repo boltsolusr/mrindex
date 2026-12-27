@@ -77,7 +77,10 @@ De instellingen staan in `~/.config/mrindex` (Linux) of `%APPDATA%\Mr.index` (Wi
 Met **Versleuteling...** worden al je indexen versleuteld met één sleutelbestand en een wachtwoord. Om ze te openen heb je drie dingen nodig:
 de indexbestanden, het sleutelbestand en het wachtwoord.
 
+- **Zonder versleuteling is een index alleen ingepakt.** In een teksteditor lijkt hij onleesbaar, maar iedereen kan hem met Mr.index openen.
+- Je stelt dit één keer in. Het geldt voor al je huidige indexen en voor elke nieuwe.
 - **Maak een reservekopie van het sleutelbestand en onthoud het wachtwoord.** Zonder die twee kan niemand de indexen nog openen.
+- Klik je het wachtwoord bij het opstarten weg, dan staan je indexen met een slotje in de lijst. Je ziet de inhoud niet en kunt niet zoeken tot je op **Ontgrendelen** klikt.
 - Zet het sleutelbestand niet in de cloudmap waar je indexen staan. Mr.index weigert ze samen te bewaren.
 - Alleen de indexen worden versleuteld, niet de bestanden op je schijven.
 

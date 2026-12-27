@@ -2,6 +2,7 @@
 import csv
 import os
 import re
+import shutil
 import queue
 import sys
 import threading
@@ -20,7 +21,7 @@ from lang import _
 
 APP_ID = "io.github.boltsolusr.MrIndex"
 NAME = "Mr.index"
-VERSION = "1.9.4"
+VERSION = "1.9.6"
 CONFIG = os.path.join(GLib.get_user_config_dir(), "mrindex")
 LAST = os.path.join(CONFIG, "laatste.txt")
 KEYS = os.path.join(CONFIG, "sleutels.txt")      # sleutel-id en laatst gebruikte plaats van het sleutelbestand
@@ -41,9 +42,11 @@ class Settings:
     """Vaste mappen: een voor catalogi en, bewust apart, een voor sleutelbestanden."""
 
     def __init__(self):
-        docs = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOCUMENTS) or os.path.expanduser("~/Documents")
+        self.documents = docs = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOCUMENTS) or os.path.expanduser("~/Documents")
         self.catalogs = os.path.join(docs, "Mr.index")
         self._keys, self.language, self.theme, self.splash = "", "", "", "1"
+        self.encrypt = ""                # id van de sleutel voor nieuwe indexen
+        self.format = "1"                # 2 = de verhuizing naar een eigen map (1.9.5) is al voorgesteld
         self.extra = []                  # indexbestanden buiten de vaste map
         try:                             # tot en met versie 1.6: een catalogus, op de laatst gebruikte plaats
             with open(LAST, encoding="utf-8", errors="surrogateescape") as f:
@@ -56,7 +59,7 @@ class Settings:
             with open(SETTINGS, encoding="utf-8", errors="surrogateescape") as f:
                 for line in f:
                     name, eq, value = line.rstrip("\n").partition("=")
-                    if value and name in ("catalogs", "language", "theme", "splash"):
+                    if value and name in ("catalogs", "language", "theme", "splash", "encrypt", "format"):
                         setattr(self, name, value)
                     elif value and name == "keys":
                         self._keys = value
@@ -96,7 +99,7 @@ class Settings:
     def save(self):
         os.makedirs(CONFIG, exist_ok=True)
         with open(SETTINGS, "w", encoding="utf-8", errors="surrogateescape") as f:
-            f.write("catalogs=%s\nkeys=%s\nlanguage=%s\ntheme=%s\nsplash=%s\n" % (self.catalogs, self.keys, self.language, self.theme, self.splash))
+            f.write("catalogs=%s\nkeys=%s\nlanguage=%s\ntheme=%s\nsplash=%s\nencrypt=%s\nformat=2\n" % (self.catalogs, self.keys, self.language, self.theme, self.splash, self.encrypt))
             f.writelines("extra=%s\n" % p for p in self.extra)
         if os.path.exists(LAST):
             os.remove(LAST)
@@ -146,12 +149,17 @@ def cat_path(d, i):
     return d.name + ("/" + d.rel_path(i) if i else "")
 
 
-class Item(GObject.Object):
-    """Een item in de lijst of boom. disk=None is de bovenste knoop "Alle schijven"."""
+def stem(path):
+    """Naam van een indexbestand zonder map en extensie."""
+    return os.path.basename(path).removesuffix(core.EXT).removesuffix(core.OLD_EXT)
 
-    def __init__(self, disk, index):
+
+class Item(GObject.Object):
+    """Een item in de lijst of boom. disk=None is de bovenste knoop "Alle schijven", of met locked een vergrendeld indexbestand."""
+
+    def __init__(self, disk, index, locked=None):
         super().__init__()
-        self.disk, self.index = disk, index
+        self.disk, self.index, self.locked = disk, index, locked
 
 
 class Rows(GObject.Object, Gio.ListModel):
@@ -429,17 +437,26 @@ class Window(Gtk.ApplicationWindow):
     @property
     def key(self):
         """De sleutel voor nieuwe indexen: die van de indexen die al versleuteld zijn."""
-        return next((d.key for d in self.disks if d.key), None)
+        return next((d.key for d in self.disks if d.key), None) or next((k for i, k in self.keys.items() if i.hex() == self.settings.encrypt), None)
 
     def folders(self):
         return {self.settings.catalogs} | {os.path.dirname(d.file) for d in self.disks if d.file}
 
     def start(self, path):
-        extra = self.settings.extra
+        s, previous = self.settings, None
+        extra = s.extra
+        if s.format == "1" and os.path.normpath(s.catalogs) == os.path.normpath(s.documents):      # tot en met versie 1.6 los tussen de documenten
+            previous, s.catalogs = s.catalogs.rstrip("/"), os.path.join(s.documents, "Mr.index")
+            extra = extra + [p for p in core.index_files(previous) if p not in extra]
+        if s.format == "1" and os.path.exists(SETTINGS):         # eenmalig: wat je daarna zelf kiest, blijft staan
+            s.format = "2"
+            self.save_settings()
         self.missing = [p for p in extra if not os.path.exists(p) and not os.path.exists(core.new_name(p))]
         files = core.index_files(self.settings.catalogs) + [p for p in extra if p not in self.missing] + ([path] if path else [])
 
         def done():
+            if previous:
+                self.folder_changed(previous, _("Mr.index gebruikt voortaan een eigen map: {0}", s.catalogs))
             if self.missing:
                 def forget():
                     self.missing = []
@@ -563,6 +580,9 @@ class Window(Gtk.ApplicationWindow):
 
     def edit_password(self):
         """Versleuteling aanzetten, of bij een versleutelde catalogus: wachtwoord wijzigen of uitzetten."""
+        if self.locked and not self.key:         # anders zou er een tweede sleutel bij komen
+            self.unlock(None, lambda: self.key and self.edit_password())
+            return
         w = Form(self, "Versleuteling", "Wachtwoord wijzigen" if self.key else "Versleutelen…")
         intro = Gtk.Label(xalign=0, wrap=True, max_width_chars=55, label=(
             _("Je indexen zijn versleuteld. Sleutelbestand:\n{0}", clean(self.key.path)) if self.key else
@@ -603,6 +623,8 @@ class Window(Gtk.ApplicationWindow):
                 def go():
                     for d in self.disks:
                         d.key = None
+                    self.settings.encrypt = ""
+                    self.save_settings()
                     self.password_changed("De versleuteling is uitgezet.", "Je indexen zijn opnieuw voor iedereen leesbaar.")
                 self.ask("Versleuteling uitzetten?", "Iedereen met deze bestanden kan je indexen dan lezen.", (("Uitzetten", go),), True)
             plain = [d for d in self.disks if not d.key]
@@ -612,7 +634,7 @@ class Window(Gtk.ApplicationWindow):
                     for d in plain:
                         d.key = key
                     w.close()
-                    self.save(plain, keep_backup=False)
+                    self.save(plain, keep_backup=False, then=self.readable_backups)
                 w.box.append(Gtk.Label(label=clean(_("Niet versleuteld: {0}", ", ".join(d.name for d in plain))), xalign=0, wrap=True))
                 w.box.append(button("Ook de andere indexen versleutelen", handler=rest))
             w.box.append(button("Versleuteling uitzetten…", handler=remove, css="destructive-action"))
@@ -649,19 +671,76 @@ class Window(Gtk.ApplicationWindow):
             for d in self.disks:
                 d.key = key
             self.remember_key(key)
+            self.settings.encrypt = key.id.hex()
+            self.save_settings()
             self.password_changed("Je indexen zijn versleuteld.", _("Maak nu een reservekopie van het sleutelbestand, bijvoorbeeld op een USB-stick:\n{0}\n\n"
                                   "Stonden ze al in een cloudmap? Dan bewaart die dienst mogelijk nog oudere, leesbare versies. Wis die daar zelf.", path))
         pick()
 
     def password_changed(self, title, text):
-        self.save(self.disks, keep_backup=False, then=lambda: self.message(title, text))
+        def done():
+            self.set_titles()
+            self.readable_backups(lambda: self.message(title, text)) if self.key else self.message(title, text)
+        self.save(self.disks, keep_backup=False, then=done)
+
+    def readable_backups(self, then=lambda: None):
+        """Vorige versies van voor de versleuteling zijn nog gewoon leesbaar: stel voor om ze te wissen."""
+        found = [p for folder in sorted(self.folders()) for p in core.backups(folder, True)]
+        if not found:
+            then()
+            return
+
+        def remove():
+            errors = []
+            for p in found:
+                try:
+                    os.remove(p)
+                except OSError as ex:
+                    errors.append("%s: %s" % (p, ex.strerror))
+            self.message("Wissen is mislukt", "\n".join(errors)) if errors else then()
+        self.ask("Leesbare reservekopieën wissen?", _("Deze vorige versies zijn niet versleuteld, dus iedereen kan ze nog lezen:\n{0}", "\n".join(found)),
+                 (("Definitief wissen", remove),), True, "Laten staan", then)
+
+    def unlock_first(self, then):
+        """Een nieuwe index moet ook versleuteld worden, dus eerst het wachtwoord als dat nog niet gegeven is."""
+        if self.key or not (self.settings.encrypt or self.locked):
+            return then()
+        self.unlock(None, then, lambda: self.ask(
+            "Doorgaan zonder versleuteling?", "Zonder het wachtwoord wordt de nieuwe index niet versleuteld. Iedereen met dat bestand kan ze dan lezen.",
+            (("Toch doorgaan", then),), True))
+
+    def unlock(self, path=None, then=None, cancelled=lambda: None):
+        """Vraagt het wachtwoord en opent alles wat op slot staat. path: de gekozen index, die daarna getoond wordt."""
+        want = bytes.fromhex(self.settings.encrypt)
+        name, key_id = "Mr.index", want
+        for p in [path] if path else self.locked:
+            try:
+                found = core.key_id_of(p)
+            except OSError:
+                continue
+            if found and (path or not want or found == want or name == "Mr.index"):
+                name, key_id = p, found
+                if found == want:
+                    break
+
+        def show():
+            d = next((d for d in self.disks if path and d.file == path), None)
+            if d:
+                self.go_to(d, 0)
+            if then:
+                then()
+        if key_id:
+            self.ask_open(name, key_id, lambda: self.load_files(list(self.locked), show), cancelled)
+        elif then:
+            then()
 
     def remember(self):
         """Onthoudt welke indexbestanden buiten de vaste map staan."""
         s = self.settings
+        encrypt = s.encrypt or (self.key.id.hex() if self.key else "")
         extra = sorted(p for p in {d.file for d in self.disks if d.file} | set(self.locked) if os.path.dirname(p) != s.catalogs) + self.missing
-        if extra != s.extra or not os.path.exists(SETTINGS) or os.path.exists(LAST):
-            s.extra = extra
+        if extra != s.extra or encrypt != s.encrypt or not os.path.exists(SETTINGS) or os.path.exists(LAST):
+            s.extra, s.encrypt = extra, encrypt
             self.save_settings()
 
     def save_settings(self):
@@ -833,9 +912,10 @@ class Window(Gtk.ApplicationWindow):
         w.done = done
         w.present()
 
-    def folder_changed(self, previous):
+    def folder_changed(self, previous, intro=""):
         """Andere vaste map: laad wat daar al staat, en stel voor de indexen uit de vorige map te verplaatsen."""
         old = [d for d in self.disks if d.file and os.path.dirname(d.file) == previous]
+        shut = [p for p in self.locked if os.path.dirname(p) == previous]
 
         def load():
             self.load_files(core.index_files(self.settings.catalogs))
@@ -844,12 +924,21 @@ class Window(Gtk.ApplicationWindow):
             try:
                 for d in old:
                     core.move_disk(d, core.free_path(self.settings.catalogs, os.path.basename(d.file).removesuffix(core.EXT)))
+                for p in shut:                   # vergrendeld: het bestand zelf verplaatsen kan wel
+                    new = core.free_path(self.settings.catalogs, os.path.basename(p).removesuffix(core.EXT))
+                    shutil.move(p, new)
+                    self.locked[self.locked.index(p)] = new
+                for p in core.backups(previous):
+                    new = os.path.join(self.settings.catalogs, os.path.basename(p))
+                    if not os.path.exists(new):
+                        shutil.move(p, new)
             except OSError as ex:
                 self.message("Opslaan is mislukt", str(ex))
+            self.remember()
             load()
         load()
-        if old:
-            self.ask("Indexen verplaatsen?", _("Er staan {0} indexen in de vorige map:\n{1}", len(old), previous), (("Verplaatsen", move),), cancel="Laten staan")
+        if old or shut:
+            self.ask("Indexen verplaatsen?", (intro + "\n\n" if intro else "") + _("Er staan {0} indexen in de vorige map:\n{1}", len(old) + len(shut), previous), (("Verplaatsen", move),), cancel="Laten staan")
 
     def open_catalog(self):
         self.choose("Index openen", Gtk.FileChooserAction.OPEN, lambda p: (self.load_files([p]), self.check_online()),
@@ -902,10 +991,14 @@ class Window(Gtk.ApplicationWindow):
 
     def _tree_children(self, item, *_a):
         d, i = item.disk, item.index
+        if item.locked:
+            return None
         store = Gio.ListStore.new(Item)
         if d is None:
             for x in self.disks:
                 store.append(Item(x, 0))
+            for p in sorted(self.locked, key=lambda p: stem(p).lower()):
+                store.append(Item(None, 0, p))
             return store
         kids = [c for c in d.children(i) if d.has_children(c)]
         if not kids:
@@ -933,7 +1026,12 @@ class Window(Gtk.ApplicationWindow):
         image, dot = ex.get_child().get_first_child(), ex.get_child().get_last_child()
         label = image.get_next_sibling()
         d, i = item.disk, item.index
-        if d is None:
+        if item.locked:
+            image.set_from_gicon(Gio.ThemedIcon.new_from_names(["changes-prevent-symbolic", "system-lock-screen-symbolic"]))
+            dot.set_visible(False)
+            dot.get_prev_sibling().set_visible(False)
+            label.set_text(clean(stem(item.locked)))
+        elif d is None:
             image.set_from_gicon(Gio.ThemedIcon.new_from_names(["drive-multidisk", "drive-harddisk"]))
             dot.set_visible(False)
             dot.get_prev_sibling().set_visible(False)
@@ -949,12 +1047,18 @@ class Window(Gtk.ApplicationWindow):
 
     def _tree_activate(self, _v, pos):
         row = self.tree_model.get_item(pos)
-        if row and row.is_expandable():
+        if row and row.get_item().locked:
+            self.unlock(row.get_item().locked)
+        elif row and row.is_expandable():
             row.set_expanded(not row.get_expanded())
 
     def current(self):
         row = self.tree_sel.get_selected_item()
         return row.get_item() if row else None
+
+    def current_locked(self):
+        c = self.current()
+        return c.locked if c is not None else None
 
     def current_disk(self):
         c = self.current()
@@ -977,6 +1081,8 @@ class Window(Gtk.ApplicationWindow):
         self.scope_disks = [None] + self.disks
         self.scope.set_model(Gtk.StringList.new([_("Alle schijven")] + [clean(d.name) for d in self.disks]))
         self.scope.set_selected(0)
+        for w in (self.entry, self.type, self.size, self.scope):          # alles op slot: er valt niets te zoeken
+            w.set_sensitive(bool(self.disks) or not self.locked)
         self.updating = False
         self.set_titles()
         if select:
@@ -1134,7 +1240,9 @@ class Window(Gtk.ApplicationWindow):
         self.lookup_action("clear").set_enabled(self.searching or only is not None)
         if not self.searching:
             c = self.current()
-            if c is None or c.disk is None:
+            if c is not None and c.locked:
+                rows = []
+            elif c is None or c.disk is None:
                 rows = [(d, 0) for d in self.disks]
             else:
                 rows = [(c.disk, i) for i in c.disk.children(c.index)]
@@ -1163,7 +1271,11 @@ class Window(Gtk.ApplicationWindow):
         self.sel.set_selected(Gtk.INVALID_LIST_POSITION)
         if rows:
             self.view.get_vadjustment() and self.view.get_vadjustment().set_value(0)
-        self.empty.set_text(_("Nog geen schijven geïndexeerd.\n\nSluit een USB-stick of schijf aan en klik op \"Schijf toevoegen\"." if not self.disks
+        c = self.current()
+        shut = bool(self.locked) and not self.searching and (not self.disks or c is not None and c.locked is not None)
+        self.empty.set_text(_("Deze index is vergrendeld.\n\nKlik bovenaan op \"Ontgrendelen\" om de inhoud te zien en te zoeken." if shut and c is not None and c.locked else
+                            "Je indexen zijn vergrendeld.\n\nKlik bovenaan op \"Ontgrendelen\" om de inhoud te zien en te zoeken." if shut else
+                            "Nog geen schijven geïndexeerd.\n\nSluit een USB-stick of schijf aan en klik op \"Schijf toevoegen\"." if not self.disks
                             else "Niets gevonden." if self.searching else "Deze map is leeg."))
         self.stack.set_visible_child_name("list" if rows else "empty")
         self.show_info()
@@ -1260,7 +1372,7 @@ class Window(Gtk.ApplicationWindow):
     # ------------------------------------------------------------ schijven beheren
 
     def add_disk(self):
-        AddDialog(self).present()
+        self.unlock_first(lambda: AddDialog(self).present())
 
     def add_chosen(self, file, default, path, name, location, options):
         if default:
@@ -1752,20 +1864,30 @@ class ScanBar(Gtk.Revealer):
         d = w.current_disk()
         if d:
             self.play("start", "Bijwerken", _("Index bijwerken") + ": " + clean(d.name))
+        elif w.current_locked():
+            self.play("start", "Bijwerken", _("Ontgrendel deze index eerst."))
         else:
             self.play("start", "Alles bijwerken", _("Alle aangesloten schijven bijwerken"))
+        shut = w.current_locked()
+        self.pause_button.set_sensitive(bool(w.disks) and not shut)
         self.stop_button.set_tooltip_text(_("Stoppen"))
-        if self.sticky and (w.searching or d is self.at):
+        if self.sticky and not shut and (w.searching or d is self.at):
             t = self.target                  # "Naar schijf" heeft geen zin als je er al bent
             self.look.set_visible(t is not None and (t.error_count > 0 or w.searching or d is not t))
             return
         self.sticky = False
-        if not w.disks:
+        if not w.disks and not w.locked:
             self.set_reveal_child(False)
             return
-        self.look.set_visible(bool(d and d.error_count))
+        if shut or w.locked and not d:
+            self.target = None
+            self.look.set_label(_("Ontgrendelen"))
+        self.look.set_visible(bool(d and d.error_count or shut or w.locked and not d))
         self.target = d
-        if d:
+        if shut:
+            t = [_("vergrendeld"), shut]
+            self.what.set_text(clean(stem(shut)))
+        elif d:
             root = core.live_root(d, w.online)
             t = [_("aangesloten op {0}", root) if root else _("niet aangesloten"), _("geïndexeerd op {0}", fmt_date(d.scanned)),
                  _("{0} bestanden in {1} mappen, {2}", fmt_num(d.file_count), fmt_num(d.dir_count), fmt_size(d.sizes[0]))]
@@ -1781,6 +1903,8 @@ class ScanBar(Gtk.Revealer):
             t = [_("{0} van {1} schijven aangesloten", here, len(w.disks)), _("{0} bestanden, {1}", fmt_num(sum(x.file_count for x in w.disks)), fmt_size(sum(x.sizes[0] for x in w.disks)))]
             if bad:
                 t.append(_("{0} onvolledig", bad))
+            if w.locked:
+                t = (t if w.disks else []) + [_("{0} vergrendeld", len(w.locked))]
             self.what.set_text(_("Alle schijven"))
         self.detail.set_text(clean("   |   ".join(t)))
         self.detail.set_tooltip_text(self.detail.get_text())
@@ -1801,6 +1925,7 @@ class ScanBar(Gtk.Revealer):
         self.spent, self.since = 0, time.monotonic()
         self.show_pause(False)
         self.detail.set_tooltip_text(None)
+        self.pause_button.set_sensitive(True)
         self.stop_button.set_sensitive(True)
         self.look.set_visible(False)
         self.style("run")
@@ -1941,7 +2066,9 @@ class ScanBar(Gtk.Revealer):
 
     def look_at(self):
         d = self.target
-        if d in self.window.disks:
+        if d is None and self.window.locked:
+            self.window.unlock(self.window.current_locked())
+        elif d in self.window.disks:
             if d.error_count:
                 self.window.show_errors(d)
             else:

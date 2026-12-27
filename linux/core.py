@@ -422,6 +422,28 @@ def move_disk(d, path):
     d.file, d.stamp = path, os.stat(path).st_mtime_ns
 
 
+def key_id_of(path):
+    """Id van de sleutel van een versleuteld indexbestand, of None."""
+    with open(path, "rb") as f:
+        head = f.read(21)
+    return head[5:] if head[:5] == b"DCAT\x02" and len(head) == 21 else None
+
+
+def backups(folder, plain_only=False):
+    """Vorige versies (.bak) van indexen; plain_only: enkel wat zonder wachtwoord leesbaar is."""
+    out = []
+    for ext in (EXT, OLD_EXT):
+        for p in sorted(glob.glob(glob.escape(folder) + "/*" + ext + ".bak")):
+            try:
+                with open(p, "rb") as f:
+                    head = f.read(5)
+            except OSError:
+                continue
+            if head[:4] == b"DCAT" and not (plain_only and head[4:] == b"\x02"):
+                out.append(p)
+    return out
+
+
 def index_files(folder):
     out = []
     for ext in (EXT, OLD_EXT):

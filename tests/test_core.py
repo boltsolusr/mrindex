@@ -174,14 +174,15 @@ class CoreTest(unittest.TestCase):
         with open(box + "/map/geheim.txt", "w") as f:
             f.write("x" * 9)
         for name, *extra in (("open.7z",), ("a.7z", "-peen", "-mhe=on"), ("b.7z", "-peen", "-mhe=on"), ("c.7z", "-ptwéé", "-mhe=on"), ("d.tar",)):
-            subprocess.run([core.seven_zip(), "a", *extra, name, "map"], cwd=box, check=True, stdout=subprocess.DEVNULL)
+            subprocess.run([core.seven_zip(), "a", *extra, name, "map"], cwd=box, check=True, stdout=subprocess.DEVNULL,
+                           env=dict(os.environ, LC_ALL="C.UTF-8"))       # anders verminkt een oude 7-Zip het wachtwoord met accenten
         with open(box + "/kapot.7z", "wb") as f:
             f.write(b"7z\xbc\xaf\x27\x1c rommel")
 
         def run(options, passwords=(), errors=()):
             s, asked = core.Scanner(), []
-            passwords, errors = list(passwords), list(errors)
-            s.on_password = lambda p, wrong: (asked.append((os.path.basename(p), wrong)), passwords.pop(0))[1]
+            answer, errors = passwords if callable(passwords) else lambda name, nth: passwords[nth - 1], list(errors)
+            s.on_password = lambda p, wrong: (asked.append((os.path.basename(p), wrong)), answer(os.path.basename(p), len(asked)))[1]
             s.on_error = lambda p, text: (asked.append((os.path.basename(p), text)), errors.pop(0))[1]
             d = s.scan(box, "x", "", options)
             return asked, d and len(core.search([d], "geheim.txt")), d and d.error_count
@@ -189,8 +190,9 @@ class CoreTest(unittest.TestCase):
         A, S, E = core.ARCHIVES, core.SKIP_PASSWORDS, core.ASK_ERRORS
         self.assertEqual(run(0), ([], 1, 0))
         self.assertEqual(run(A | S), ([], 3, 4))
-        order = [n for n in os.listdir(box) if n in ("a.7z", "b.7z", "c.7z")]
-        asked, hits, errors = run(A, ["fout", "een", "twéé"] if order[0] != "c.7z" else ["fout", "twéé", "een"])
+        # De volgorde van de bestanden verschilt per schijf: antwoord dus op naam, na een eerste fout.
+        answers = {"a.7z": "een", "b.7z": "een", "c.7z": "twéé"}
+        asked, hits, errors = run(A, lambda name, nth: "fout" if nth == 1 else answers[name])
         self.assertEqual((len(asked), asked[1][1], hits, errors), (3, True, 6, 1))     # "een" werkt vanzelf ook voor het tweede
         self.assertEqual((len(run(A, [core.SKIP_ALL])[0]), run(A, [core.SKIP_ALL])[1:]), (1, (3, 4)))
         asked, hits, errors = run(A | S | E, errors=["retry", "skip"])

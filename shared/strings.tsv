@@ -352,3 +352,19 @@ minder dan 1 seconde	less than 1 second	moins d'une seconde
 {0} nieuw, {1} verdwenen, {2} gewijzigd	{0} added, {1} removed, {2} changed	{0} ajoutés, {1} disparus, {2} modifiés
 geen wijzigingen	no changes	aucune modification
 Naar schijf	Go to disk	Aller au disque
+Mr.index gebruikt voortaan een eigen map: {0}	Mr.index now uses its own folder: {0}	Mr.index utilise désormais son propre dossier : {0}
+Leesbare reservekopieën wissen?	Delete readable backups?	Supprimer les copies lisibles ?
+Deze vorige versies zijn niet versleuteld, dus iedereen kan ze nog lezen:\n{0}	These previous versions are not encrypted, so anyone can still read them:\n{0}	Ces versions précédentes ne sont pas chiffrées : tout le monde peut encore les lire :\n{0}
+Definitief wissen	Delete permanently	Supprimer définitivement
+Wissen is mislukt	Deleting failed	La suppression a échoué
+Wissen is mislukt:\n{0}	Deleting failed:\n{0}	La suppression a échoué :\n{0}
+Doorgaan zonder versleuteling?	Continue without encryption?	Continuer sans chiffrement ?
+Zonder het wachtwoord wordt de nieuwe index niet versleuteld. Iedereen met dat bestand kan ze dan lezen.	Without the password the new index will not be encrypted. Anyone with that file can then read it.	Sans le mot de passe, le nouvel index ne sera pas chiffré. Toute personne disposant de ce fichier pourra le lire.
+Toch doorgaan	Continue anyway	Continuer quand même
+Ontgrendelen	Unlock	Déverrouiller
+vergrendeld	locked	verrouillé
+{0} vergrendeld	{0} locked	{0} verrouillés
+Ontgrendel deze index eerst.	Unlock this index first.	Déverrouillez d'abord cet index.
+Deze index is vergrendeld.	This index is locked.	Cet index est verrouillé.
+Je indexen zijn vergrendeld.	Your indexes are locked.	Vos index sont verrouillés.
+Klik bovenaan op "Ontgrendelen" om de inhoud te zien en te zoeken.	Click "Unlock" at the top to see the contents and search.	Cliquez en haut sur « Déverrouiller » pour voir le contenu et rechercher.

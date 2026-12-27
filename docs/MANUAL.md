@@ -77,7 +77,10 @@ Program settings are in `~/.config/mrindex` (Linux) or `%APPDATA%\Mr.index` (Win
 With **Encryption...** all your indexes are encrypted with one key file and a password. To open them you need three things:
 the index files, the key file and the password.
 
+- **Without encryption an index is only compressed.** It looks unreadable in a text editor, but anyone can open it with Mr.index.
+- You set this up once. It covers all existing indexes and every new one.
 - **Make a backup of the key file, and remember the password.** Without them nobody can open the indexes any more.
+- If you skip the password at startup, your indexes are listed with a lock. You cannot see their contents or search them until you click **Unlock**.
 - Keep the key file out of the cloud folder where your indexes are. Mr.index refuses to store both in the same place.
 - Only the indexes are encrypted, not the files on your disks.
 

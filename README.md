@@ -58,7 +58,7 @@ Download from the [Releases page](https://github.com/boltsolusr/mrindex/releases
 
 All texts for both versions are in `shared/strings.tsv`, one line per text and one column per language. The Dutch text is the key.
 
-Pushing a tag such as `v1.9.4` makes GitHub Actions build both versions and publish them as a release.
+Pushing a tag such as `v1.9.6` makes GitHub Actions build both versions and publish them as a release.
 
 `windows/src/app.res` (icon, manifest and version) is generated from `app.rc`; after changing that file, run
 `windres app.rc -O res -o app.res`.
@@ -76,7 +76,7 @@ The file format, including the encryption, is described in [docs/FORMAT.md](docs
 
 ## Credits
 
-Idea, design and testing by boltsolusr. Code written with [Claude](https://claude.ai) by Anthropic. 
+Idea, design and testing by boltsolusr. Code written with [Claude](https://claude.ai) by Anthropic.
 
 ## License
 

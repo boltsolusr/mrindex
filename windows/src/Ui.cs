@@ -13,7 +13,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Mr.index")]
 [assembly: AssemblyProduct("Mr.index")]
-[assembly: AssemblyVersion("1.9.4.0")]
+[assembly: AssemblyVersion("1.9.6.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 
 namespace MrIndex
@@ -118,6 +118,7 @@ namespace MrIndex
             List.Images.Add("disk-on", DrawDisk(Color.FromArgb(40, 160, 80)));
             List.Images.Add("disk-off-err", Warning(DrawDisk(Color.FromArgb(150, 155, 165))));
             List.Images.Add("disk-on-err", Warning(DrawDisk(Color.FromArgb(40, 160, 80))));
+            List.Images.Add("lock", DrawLock());
             List.Images.Add("all", DrawDisk(Color.FromArgb(40, 110, 200)));
             List.Images.Add("dir", Shell("map", 0x10) ?? Draw(Color.FromArgb(240, 195, 80), true));
             List.Images.Add("file", Shell("bestand", 0x80) ?? Draw(Color.White, false));
@@ -189,6 +190,20 @@ namespace MrIndex
             }
             return b;
         }
+        Bitmap DrawLock()
+        {
+            var b = new Bitmap(px, px);
+            float s = px / 16f; Color c = Theme.Dark ? Color.FromArgb(190, 195, 200) : Color.FromArgb(95, 100, 110);
+            using (Graphics g = Graphics.FromImage(b))
+            using (var br = new SolidBrush(c))
+            using (var pen = new Pen(c, 1.8f * s))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.DrawArc(pen, 5 * s, 2 * s, 6 * s, 7 * s, 180, 180); g.DrawLine(pen, 5 * s, 5.5f * s, 5 * s, 8 * s); g.DrawLine(pen, 11 * s, 5.5f * s, 11 * s, 8 * s);
+                g.FillRectangle(br, 3 * s, 7.5f * s, 10 * s, 7 * s);
+            }
+            return b;
+        }
         Bitmap Draw(Color c, bool dir)
         {
             var b = new Bitmap(px, px);
@@ -207,6 +222,8 @@ namespace MrIndex
     class Settings
     {
         public string Catalogs = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Mr.index"), Keys, Language = "";
+        public string Format = "1";                         // 2 = de verhuizing naar een eigen map (1.9.5) is al voorgesteld
+        public string Encrypt = "";                         // id van de sleutel voor nieuwe indexen
         public List<string> Extra = new List<string>();      // indexbestanden buiten de vaste map
         static string LastFile { get { return Path.Combine(Dir, "laatste.txt"); } }
         public bool Splash = true;
@@ -236,6 +253,8 @@ namespace MrIndex
                         case "catalogs": Catalogs = v; break;
                         case "keys": Keys = v; break;
                         case "language": Language = v; break;
+                        case "format": Format = v; break;
+                        case "encrypt": Encrypt = v; break;
                         case "theme": Theme = v; break;
                         case "splash": Splash = v != "0"; break;
                         case "extra": if (!Extra.Contains(v)) Extra.Add(v); break;
@@ -261,7 +280,7 @@ namespace MrIndex
         public void Save()
         {
             Directory.CreateDirectory(Dir);
-            var l = new List<string> { "catalogs=" + Catalogs, "keys=" + KeyFolder, "language=" + Language, "theme=" + Theme, "splash=" + (Splash ? "1" : "0") };
+            var l = new List<string> { "catalogs=" + Catalogs, "keys=" + KeyFolder, "language=" + Language, "theme=" + Theme, "encrypt=" + Encrypt, "format=2", "splash=" + (Splash ? "1" : "0") };
             foreach (string x in Extra) l.Add("extra=" + x);
             File.WriteAllLines(FilePath, l.ToArray());
             if (File.Exists(LastFile)) File.Delete(LastFile);
@@ -515,6 +534,8 @@ namespace MrIndex
             tree.BeforeExpand += delegate(object s, TreeViewCancelEventArgs e) { Fill(e.Node); };
             tree.AfterSelect += delegate { if (!updating) { ClearSearch(); Refill(); } };
             tree.NodeMouseClick += delegate(object s, TreeNodeMouseClickEventArgs e) { if (e.Button == MouseButtons.Right || searching) { if (tree.SelectedNode == e.Node && searching) { ClearSearch(); Refill(); } else tree.SelectedNode = e.Node; } };
+            tree.NodeMouseDoubleClick += delegate(object s, TreeNodeMouseClickEventArgs e) { if (e.Node.Tag is string) BeginInvoke((MethodInvoker)delegate { Unlock(CurrentLocked()); }); };
+            tree.KeyDown += delegate(object s, KeyEventArgs e) { if (e.KeyCode == Keys.Enter && CurrentLocked() != null) { e.SuppressKeyPress = true; BeginInvoke((MethodInvoker)delegate { Unlock(CurrentLocked()); }); } };
             var tm = new ContextMenuStrip();
             ToolStripItem t1 = tm.Items.Add(Lang.T("Index bijwerken"), null, delegate { Rescan(); });
             ToolStripItem t2 = tm.Items.Add(Lang.T("Eigenschappen..."), null, delegate { EditDisk(); });
@@ -603,17 +624,27 @@ namespace MrIndex
         List<Disk> Dirty { get { return cat.Disks.FindAll(delegate(Disk d) { return d.Dirty; }); } }
 
         /// De sleutel voor nieuwe indexen: die van de indexen die al versleuteld zijn.
-        CatalogKey LibraryKey { get { Disk k = cat.Disks.Find(delegate(Disk d) { return d.Key != null; }); return k == null ? null : k.Key; } }
+        CatalogKey LibraryKey { get { Disk k = cat.Disks.Find(delegate(Disk d) { return d.Key != null; }); CatalogKey own; return k != null ? k.Key : keys.TryGetValue(settings.Encrypt, out own) ? own : null; } }
 
         bool InMain(string path) { return IndexFile.Same(Path.GetDirectoryName(path), settings.Catalogs.TrimEnd('\\')); }
         static string Names(List<Disk> l) { return string.Join(", ", l.ConvertAll(delegate(Disk d) { return d.Name; }).ToArray()); }
 
         void Start(string open)
         {
-            var files = IndexFile.InFolder(settings.Catalogs);
+            string previous = null, docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments).TrimEnd('\\');
+            var files = new List<string>();
+            bool first = settings.Format == "1";     // eenmalig: wat je daarna zelf kiest, blijft staan
+            if (first && docs.Length > 0 && IndexFile.Same(settings.Catalogs.TrimEnd('\\'), docs))      // tot en met versie 1.6 los tussen de documenten
+            {
+                previous = docs; files.AddRange(IndexFile.InFolder(docs));
+                settings.Catalogs = Path.Combine(docs, "Mr.index");
+            }
+            if (first) { settings.Format = "2"; SaveSettings(); }
+            files.AddRange(IndexFile.InFolder(settings.Catalogs));
             foreach (string p in settings.Extra) if (File.Exists(p) || File.Exists(Catalog.NewName(p))) files.Add(p); else missing.Add(p);
             if (open != null) files.Add(open);
             LoadFiles(files);
+            if (previous != null) FolderChanged(previous, Lang.T("Mr.index gebruikt voortaan een eigen map: {0}", settings.Catalogs) + "\n\n");
             if (missing.Count > 0)
                 using (var f = new QuestionForm("Mr.index", Lang.T("Deze indexbestanden zijn er niet meer:\n{0}", string.Join("\n", missing.ToArray())), "Sluiten", "Niet meer zoeken"))
                 {
@@ -675,8 +706,9 @@ namespace MrIndex
             foreach (Disk d in cat.Disks) if (!InMain(d.File)) extra.Add(d.File);
             foreach (string p in locked) if (!InMain(p)) extra.Add(p);
             extra.AddRange(missing);
-            if (string.Join("|", extra.ToArray()) == string.Join("|", settings.Extra.ToArray()) && File.Exists(Path.Combine(AppDir, "instellingen.txt"))) return;
-            settings.Extra = extra;
+            string encrypt = settings.Encrypt.Length == 0 && LibraryKey != null ? LibraryKey.Id : settings.Encrypt;
+            if (encrypt == settings.Encrypt && string.Join("|", extra.ToArray()) == string.Join("|", settings.Extra.ToArray()) && File.Exists(Path.Combine(AppDir, "instellingen.txt"))) return;
+            settings.Extra = extra; settings.Encrypt = encrypt;
             SaveSettings();
         }
 
@@ -781,6 +813,7 @@ namespace MrIndex
         /// Versleuteling aanzetten, of als ze al aan staat: wachtwoord wijzigen, uitbreiden of uitzetten.
         void EditEncryption()
         {
+            if (locked.Count > 0 && LibraryKey == null && (!Unlock(null) || LibraryKey == null)) return;      // anders zou er een tweede sleutel bij komen
             CatalogKey key = LibraryKey;
             List<Disk> plain = cat.Disks.FindAll(delegate(Disk d) { return d.Key == null; });
             using (var f = new EncryptForm(key, key == null ? "" : Names(plain)))
@@ -798,13 +831,68 @@ namespace MrIndex
                     catch (Exception ex) { Warn("Wijzigen is mislukt:\n{0}\n\n{1}\n\nHet oude wachtwoord blijft gelden.", key.FilePath, ex.Message); }
                     finally { Cursor = Cursors.Default; }
                 }
-                else if (r == DialogResult.Yes) { foreach (Disk d in plain) d.Key = key; Save(plain, false); }
+                else if (r == DialogResult.Yes) { foreach (Disk d in plain) d.Key = key; if (Save(plain, false)) ReadableBackups(); }
                 else if (r == DialogResult.No && Ask("Versleuteling uitzetten?\n\nIedereen met deze bestanden kan je indexen dan lezen."))
                 {
                     foreach (Disk d in cat.Disks) d.Key = null;
+                    settings.Encrypt = ""; SaveSettings();
                     Save(new List<Disk>(cat.Disks), false);
                 }
             }
+        }
+
+        /// Vorige versies van voor de versleuteling zijn nog gewoon leesbaar: stel voor om ze te wissen.
+        void ReadableBackups()
+        {
+            var folders = new List<string> { settings.Catalogs.TrimEnd('\\') };
+            foreach (Disk d in cat.Disks) { string p = Path.GetDirectoryName(d.File); if (!folders.Exists(delegate(string x) { return IndexFile.Same(x, p); })) folders.Add(p); }
+            var found = new List<string>();
+            foreach (string p in folders) found.AddRange(IndexFile.Backups(p, true));
+            if (found.Count == 0) return;
+            using (var f = new QuestionForm("Leesbare reservekopieën wissen?", Lang.T("Deze vorige versies zijn niet versleuteld, dus iedereen kan ze nog lezen:\n{0}", string.Join("\n", found.ToArray())), "Laten staan", "Definitief wissen"))
+            {
+                f.ShowDialog(this);
+                if (f.Answer != 1) return;
+            }
+            try { foreach (string p in found) File.Delete(p); } catch (Exception ex) { Warn("Wissen is mislukt:\n{0}", ex.Message); }
+        }
+
+        /// Een nieuwe index moet ook versleuteld worden, dus eerst het wachtwoord als dat nog niet gegeven is. Geeft false als de gebruiker afziet.
+        bool UnlockFirst()
+        {
+            if (LibraryKey != null || settings.Encrypt.Length == 0 && locked.Count == 0) return true;
+            if (locked.Count == 0 && settings.Encrypt.Length == 0 || Unlock(null)) return true;
+            using (var q = new QuestionForm("Doorgaan zonder versleuteling?", "Zonder het wachtwoord wordt de nieuwe index niet versleuteld. Iedereen met dat bestand kan ze dan lezen.", "Annuleren", "Toch doorgaan"))
+            {
+                q.ShowDialog(this);
+                return q.Answer == 1;
+            }
+        }
+
+        /// Vraagt het wachtwoord en opent alles wat op slot staat. path: de gekozen index, die daarna getoond wordt.
+        internal bool Unlock(string path)
+        {
+            string name = "Mr.index", id = settings.Encrypt;
+            foreach (string p in path != null ? new List<string> { path } : locked)
+                try
+                {
+                    string k = IndexFile.KeyIdOf(p);
+                    if (k == null || name != "Mr.index" && k != settings.Encrypt) continue;
+                    name = p; id = k;
+                    if (k == settings.Encrypt) break;
+                }
+                catch (Exception) { }
+            if (id.Length == 0) return true;
+            using (var f = new OpenKeyForm(name, id, KeyPath(id), settings.KeyFolder))
+            {
+                if (f.ShowDialog(this) != DialogResult.OK) return false;
+                keys[id] = f.Key; RememberKey(f.Key);
+            }
+            LoadFiles(new List<string>(locked));
+            Disk d = path == null ? null : cat.Disks.Find(delegate(Disk x) { return IndexFile.Same(x.File, path); });
+            if (d != null) GoTo(d, 0, -1);
+            CheckOnline();
+            return true;
         }
 
         string KeyProblem(string dir)
@@ -839,9 +927,13 @@ namespace MrIndex
             finally { Cursor = Cursors.Default; }
             keys[key.Id] = key; RememberKey(key);
             foreach (Disk d in cat.Disks) d.Key = key;
+            settings.Encrypt = key.Id; SaveSettings();
             if (Save(new List<Disk>(cat.Disks), false))
+            {
+                ReadableBackups();
                 Info("Je indexen zijn versleuteld.\n\nMaak nu een reservekopie van het sleutelbestand, bijvoorbeeld op een USB-stick:\n{0}"
                     + "\n\nStonden ze al in een cloudmap? Dan bewaart die dienst mogelijk nog oudere, leesbare versies. Wis die daar zelf.", path);
+            }
         }
 
         void EditSettings()
@@ -869,16 +961,27 @@ namespace MrIndex
         }
 
         /// Andere vaste map: laad wat daar al staat, en stel voor de indexen uit de vorige map te verplaatsen.
-        void FolderChanged(string previous)
+        void FolderChanged(string previous, string intro = "")
         {
             List<Disk> old = cat.Disks.FindAll(delegate(Disk d) { return IndexFile.Same(Path.GetDirectoryName(d.File), previous.TrimEnd('\\')); });
             LoadFiles(IndexFile.InFolder(settings.Catalogs));
-            if (old.Count == 0) return;
-            using (var f = new QuestionForm("Indexen verplaatsen?", Lang.T("Er staan {0} indexen in de vorige map:\n{1}", old.Count, previous), "Verplaatsen", "Laten staan"))
+            List<string> shut = locked.FindAll(delegate(string p) { return IndexFile.Same(Path.GetDirectoryName(p), previous.TrimEnd('\\')); });
+            if (old.Count + shut.Count == 0) return;
+            using (var f = new QuestionForm("Indexen verplaatsen?", intro + Lang.T("Er staan {0} indexen in de vorige map:\n{1}", old.Count + shut.Count, previous), "Verplaatsen", "Laten staan"))
             {
                 f.ShowDialog(this);
                 if (f.Answer != 0) return;
-                try { foreach (Disk d in old) IndexFile.Move(d, IndexFile.FreePath(settings.Catalogs, Path.GetFileNameWithoutExtension(d.File))); }
+                try
+                {
+                    foreach (Disk d in old) IndexFile.Move(d, IndexFile.FreePath(settings.Catalogs, Path.GetFileNameWithoutExtension(d.File)));
+                    Directory.CreateDirectory(settings.Catalogs);
+                    foreach (string p in shut)       // vergrendeld: het bestand zelf verplaatsen kan wel
+                    {
+                        string to = IndexFile.FreePath(settings.Catalogs, Path.GetFileNameWithoutExtension(p));
+                        File.Move(p, to); locked[locked.IndexOf(p)] = to;
+                    }
+                    foreach (string p in IndexFile.Backups(previous, false)) { string to = Path.Combine(settings.Catalogs, Path.GetFileName(p)); if (!File.Exists(to)) File.Move(p, to); }
+                }
                 catch (Exception ex) { Warn("Opslaan is mislukt:\n{0}", ex.Message); }
                 Remember(); Title(); ShowInfo();
             }
@@ -905,6 +1008,9 @@ namespace MrIndex
             tree.Nodes.Add(root);
             cat.Disks.Sort(delegate(Disk a, Disk b) { return string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase); });
             foreach (Disk d in cat.Disks) root.Nodes.Add(DiskNode(d));
+            var shut = new List<string>(locked); shut.Sort(StringComparer.CurrentCultureIgnoreCase);
+            foreach (string p in shut) root.Nodes.Add(new TreeNode(Path.GetFileNameWithoutExtension(p)) { Tag = p, ImageKey = "lock", SelectedImageKey = "lock", ToolTipText = Lang.T("vergrendeld") });
+            search.Enabled = type.Enabled = size.Enabled = scope.Enabled = cat.Disks.Count > 0 || locked.Count == 0;      // alles op slot: er valt niets te zoeken
             root.Expand();
             object old = scope.SelectedIndex > 0 ? scope.SelectedItem : null;
             scope.Items.Clear(); scope.Items.Add(Lang.T("Alle schijven"));
@@ -963,7 +1069,7 @@ namespace MrIndex
             for (int k = dir; k > 0; k = d.Entries[k].Parent) chain.Add(k);
             chain.Reverse();
             TreeNode n = null;
-            foreach (TreeNode x in tree.Nodes[0].Nodes) if (((Row)x.Tag).D == d) n = x;
+            foreach (TreeNode x in tree.Nodes[0].Nodes) if (x.Tag is Row && ((Row)x.Tag).D == d) n = x;
             if (n == null) return;
             foreach (int c in chain)
             {
@@ -985,8 +1091,10 @@ namespace MrIndex
         {
             TreeNode n = tree.SelectedNode;
             if (!searching && n != null && n.Tag == null) { Row? r = Selected(); return r == null ? null : r.Value.D; }
-            return n == null || n.Tag == null ? null : ((Row)n.Tag).D;
+            return n == null || !(n.Tag is Row) ? null : ((Row)n.Tag).D;
         }
+        internal string CurrentLocked() { TreeNode n = tree.SelectedNode; return n == null ? null : n.Tag as string; }
+        internal List<string> Locked { get { return locked; } }
 
         bool IsOnline(Disk d) { return d.Serial != 0 && online.ContainsKey(d.Serial); }
 
@@ -1002,7 +1110,7 @@ namespace MrIndex
                     {
                         online = m;
                         if (tree.Nodes.Count == 0) return;
-                        foreach (TreeNode n in tree.Nodes[0].Nodes) n.ImageKey = n.SelectedImageKey = DiskIcon(((Row)n.Tag).D);
+                        foreach (TreeNode n in tree.Nodes[0].Nodes) if (n.Tag is Row) n.ImageKey = n.SelectedImageKey = DiskIcon(((Row)n.Tag).D);
                         list.Invalidate();
                         scanBar.ShowIdle();
                     });
@@ -1035,7 +1143,8 @@ namespace MrIndex
             {
                 var r = new List<Row>();
                 TreeNode n = tree.SelectedNode;
-                if (n == null || n.Tag == null) foreach (Disk d in cat.Disks) r.Add(new Row(d, 0));
+                if (n != null && n.Tag is string) { }
+                else if (n == null || n.Tag == null) foreach (Disk d in cat.Disks) r.Add(new Row(d, 0));
                 else { Row x = (Row)n.Tag; foreach (int c in x.D.Children(x.I)) r.Add(new Row(x.D, c)); }
                 Sort(r, sortCol, sortDesc);
                 Show(r);
@@ -1062,7 +1171,10 @@ namespace MrIndex
             if (r.Count > 0) list.EnsureVisible(0);
             list.Invalidate();
             empty.Visible = r.Count == 0;
-            empty.Text = Lang.T(cat.Disks.Count == 0
+            string shut = CurrentLocked();
+            empty.Text = Lang.T(!searching && shut != null ? "Deze index is vergrendeld.\n\nKlik bovenaan op \"Ontgrendelen\" om de inhoud te zien en te zoeken."
+                : !searching && cat.Disks.Count == 0 && locked.Count > 0 ? "Je indexen zijn vergrendeld.\n\nKlik bovenaan op \"Ontgrendelen\" om de inhoud te zien en te zoeken."
+                : cat.Disks.Count == 0
                 ? "Nog geen schijven geïndexeerd.\n\nSluit een USB-stick of schijf aan en klik op \"Schijf toevoegen\"."
                 : searching ? "Niets gevonden." : "Deze map is leeg.");
             ShowInfo();
@@ -1204,6 +1316,7 @@ namespace MrIndex
 
         void AddDisk(string preselect)
         {
+            if (!UnlockFirst()) return;
             using (var f = new AddForm(cat, settings, this, preselect))
             {
                 if (f.ShowDialog(this) != DialogResult.OK) return;
@@ -1842,7 +1955,7 @@ namespace MrIndex
                 else b[i].Paint += Symbol;
             }
             pause.Click += delegate { Toggle(); }; stop.Click += delegate { StopAll(); };
-            close.Click += delegate { sticky = false; ShowIdle(); }; look.Click += delegate { if (target.ErrorCount == 0) at = target; main.LookAt(target); };
+            close.Click += delegate { sticky = false; ShowIdle(); }; look.Click += delegate { if (target == null) { main.Unlock(main.CurrentLocked()); return; } if (target.ErrorCount == 0) at = target; main.LookAt(target); };
             tips.SetToolTip(close, Lang.T("Sluiten"));
             close.AccessibleName = Lang.T("Sluiten");
             timer.Tick += delegate { Step(); };
@@ -1882,18 +1995,21 @@ namespace MrIndex
         {
             if (Busy) return;
             Disk d = main.CurrentDisk();
-            if (d != null) Play(true, "Bijwerken", Lang.T("Index bijwerken") + ": " + d.Name); else Play(true, "Alles bijwerken", Lang.T("Alle aangesloten schijven bijwerken"));
+            string shut = main.CurrentLocked(); bool some = main.Locked.Count > 0;
+            pause.Enabled = main.Disks.Count > 0 && shut == null;
+            if (d != null) Play(true, "Bijwerken", Lang.T("Index bijwerken") + ": " + d.Name); else if (shut != null) Play(true, "Bijwerken", Lang.T("Ontgrendel deze index eerst.")); else Play(true, "Alles bijwerken", Lang.T("Alle aangesloten schijven bijwerken"));
             stop.AccessibleName = Lang.T("Stoppen"); tips.SetToolTip(stop, stop.AccessibleName);
-            if (sticky && (main.Searching || d == at))
+            if (sticky && shut == null && (main.Searching || d == at))
             {
                 look.Visible = target != null && (target.ErrorCount > 0 || main.Searching || d != target);      // "Naar schijf" heeft geen zin als je er al bent
                 return;
             }
             sticky = false;
-            if (main.Disks.Count == 0) { Visible = false; return; }
-            target = d; look.Visible = d != null && d.ErrorCount > 0; look.Text = Lang.T("Leesfouten");
+            if (main.Disks.Count == 0 && !some) { Visible = false; return; }
+            target = d; look.Visible = d != null ? d.ErrorCount > 0 : some; look.Text = Lang.T(d == null ? "Ontgrendelen" : "Leesfouten");
             var t = new List<string>();
-            if (d != null)
+            if (shut != null) { t.Add(Lang.T("vergrendeld")); t.Add(shut); what.Text = Path.GetFileNameWithoutExtension(shut); }
+            else if (d != null)
             {
                 string root = main.OnlineAt(d);
                 if (d.ErrorCount > 0) t.Add(MainForm.Incomplete(d));
@@ -1908,6 +2024,7 @@ namespace MrIndex
                 foreach (Disk x in main.Disks) { if (main.OnlineAt(x) != null) here++; if (x.ErrorCount > 0) bad++; files += x.FileCount; bytes += x.Entries[0].Size; }
                 t.Add(Lang.T("{0} van {1} schijven aangesloten", here, main.Disks.Count)); t.Add(Lang.T("{0} bestanden, {1}", Fmt.Num(files), Fmt.Size(bytes)));
                 if (bad > 0) t.Add(Lang.T("{0} onvolledig", bad));
+                if (some) { if (main.Disks.Count == 0) t.Clear(); t.Add(Lang.T("{0} vergrendeld", main.Locked.Count)); }
                 what.Text = Lang.T("Alle schijven");
             }
             detail.Text = string.Join("   |   ", t.ToArray());
@@ -1954,7 +2071,7 @@ namespace MrIndex
             s.OnPassword = delegate(string p, bool wrong) { return Question<string>(s, null, delegate { using (var f = new PasswordForm(p, wrong)) { f.ShowDialog(main); return f.Answer; } }); };
             s.OnError = delegate(string p, string message) { return Question<ErrorAnswer>(s, ErrorAnswer.Skip, delegate { using (var f = new ErrorForm(p, message)) { f.ShowDialog(main); return f.Answer; } }); };
             j.Total = j.Replace == null ? 0 : j.Replace.Entries.Length;
-            ShowPause(false); stop.Enabled = true; look.Visible = false;
+            ShowPause(false); stop.Enabled = pause.Enabled = true; look.Visible = false;
             watch.Reset(); watch.Start();
             Style("run");
             var t = new Thread(delegate()

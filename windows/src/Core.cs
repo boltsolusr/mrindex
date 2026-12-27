@@ -346,6 +346,31 @@ namespace MrIndex
             return l;
         }
 
+        static byte[] Head(string path, int n)
+        {
+            var b = new byte[n];
+            using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)) { int got = 0, k; while (got < n && (k = fs.Read(b, got, n - got)) > 0) got += k; }
+            return b;
+        }
+
+        /// Id van de sleutel van een versleuteld indexbestand, of null.
+        public static string KeyIdOf(string path)
+        {
+            byte[] b = Head(path, 21);
+            if (Encoding.ASCII.GetString(b, 0, 4) != "DCAT" || b[4] != 2) return null;
+            return BitConverter.ToString(b, 5, 16).Replace("-", "").ToLowerInvariant();
+        }
+
+        /// Vorige versies (.bak) van indexen; plainOnly: enkel wat zonder wachtwoord leesbaar is.
+        public static List<string> Backups(string folder, bool plainOnly)
+        {
+            var l = new List<string>();
+            if (Directory.Exists(folder)) foreach (string x in new[] { Catalog.Ext, Catalog.OldExt })
+                foreach (string f in Directory.GetFiles(folder, "*" + x + ".bak"))
+                    try { byte[] b = Head(f, 5); if (Encoding.ASCII.GetString(b, 0, 4) == "DCAT" && !(plainOnly && b[4] == 2)) l.Add(f); } catch (Exception) { }
+            return l;
+        }
+
         /// Een bestand van voor versie 1.7 met meer schijven wordt gesplitst; het origineel blijft als .bak.
         public static List<Disk> Open(string path, IDictionary<string, CatalogKey> keys)
         {
