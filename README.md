@@ -76,7 +76,7 @@ The file format, including the encryption, is described in [docs/FORMAT.md](docs
 
 ## Credits
 
-Idea, design and testing by boltsolusr. Code written with [Claude](https://claude.ai) by Anthropic.
+Idea, design and testing by boltsolusr. Code written with [Claude](https://claude.ai) by Anthropic. 
 
 ## License
 
