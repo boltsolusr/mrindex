@@ -1,0 +1,41 @@
+name: build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y python3-cryptography p7zip-full
+      - run: /usr/bin/python3 -m unittest discover tests
+      - run: sh linux/build-deb.sh   # uploaden via de website bewaart het uitvoerrecht niet
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: dist/*.deb, if-no-files-found: error }
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: cmd
+        run: windows\bouw.bat nopause
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: windows/MrIndex.exe, if-no-files-found: error }
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      # Op de website gemaakt? Dan bestaat de release al en komen de bestanden er gewoon bij.
+      - run: |
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" || gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
