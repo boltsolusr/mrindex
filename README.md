@@ -74,6 +74,10 @@ Pushing a tag such as `v1.9.4` makes GitHub Actions build both versions and publ
 
 The file format, including the encryption, is described in [docs/FORMAT.md](docs/FORMAT.md).
 
+## Credits
+
+Idea, design and testing by boltsolusr. Code written with [Claude](https://claude.ai) by Anthropic.
+
 ## License
 
 [MIT](LICENSE)
