@@ -1,0 +1,5 @@
+*.bat text eol=crlf
+*.sh text eol=lf
+linux/mrindex text eol=lf
+*.res binary
+*.ico binary
