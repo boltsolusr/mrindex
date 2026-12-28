@@ -31,7 +31,7 @@ Maintainer: boltsolusr <boltsolusr@users.noreply.github.com>
 Homepage: https://github.com/boltsolusr/mrindex
 Description: searchable offline catalog of disks and USB drives
  Indexes the contents of USB drives, hard disks, CDs and folders into one
- small catalog file, so you can find a file while the disk is in a drawer.
+ small catalog file per disk, so you can find a file while the disk is in a drawer.
  Catalog files are interchangeable with the Windows version.
 CTL
 # Een Python-programma laat anders .pyc-bestanden achter bij het verwijderen.
