@@ -46,14 +46,14 @@ Download from the [Releases page](https://github.com/boltsolusr/mrindex/releases
 
     sudo apt install ./mrindex_*_all.deb
 
-**Other Linux distributions:** install Python 3.10+, PyGObject, python-cryptography and GTK 4.6+, then run `linux/mrindex` from this repository.
+**Other Linux distributions:** install Python 3.10+, PyGObject, python-cryptography and GTK 4.6+, then run `python3 linux/mrindex` from this repository.
 
 ## Build
 
 | | |
 |---|---|
 | Windows | `windows\bouw.bat` (uses the C# compiler that is part of Windows) |
-| Linux package | `linux/build-deb.sh` |
+| Linux package | `sh linux/build-deb.sh` |
 | Tests | `python3 -m unittest discover tests` |
 
 All texts for both versions are in `shared/strings.tsv`, one line per text and one column per language. The Dutch text is the key.
