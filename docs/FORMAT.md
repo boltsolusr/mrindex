@@ -26,7 +26,7 @@ MAC key `= HMAC-SHA256(secret, "catalog-mac")`.
 | Offset | Size | Content |
 |---|---|---|
 | 0 | 5 | `"DKEY"`, byte `1` |
-| 5 | 16 | key id, random per catalog |
+| 5 | 16 | key id, random per key file |
 | 21 | 4 | PBKDF2 iterations (600,000) |
 | 25 | 16 | salt, random for every password change |
 | 41 | 16 | IV |
