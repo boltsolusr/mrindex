@@ -71,7 +71,7 @@ class Settings:
     @property
     def keys(self):
         """Een bestaande sleutelmap blijft in gebruik, ook na een andere taal of de oude programmanaam."""
-        names = ("Mr.index-sleutels", "Mr.index-keys", "Mr.index-cles", "Schijfkast-sleutels")
+        names = ("Mr.index-sleutels", "Mr.index-keys", "Mr.index-cles")
         found = [p for p in (os.path.expanduser("~/" + n) for n in names) if os.path.isdir(p)]
         return self._keys or (found or [os.path.expanduser("~/Mr.index-" + _("sleutels"))])[0]
 
@@ -2180,12 +2180,6 @@ class App(Gtk.Application):
 
 
 def main():
-    old = os.path.join(GLib.get_user_config_dir(), "schijfkast")      # naam tot en met versie 1.3
-    if os.path.isdir(old) and not os.path.exists(CONFIG):
-        try:
-            os.rename(old, CONFIG)
-        except OSError:
-            pass
     GLib.set_prgname(APP_ID)
     GLib.set_application_name(NAME)
     return App().run(sys.argv)

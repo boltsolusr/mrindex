@@ -233,8 +233,6 @@ namespace MrIndex
 
         public Settings()
         {
-            string old = Path.Combine(Path.GetDirectoryName(Dir), "Schijfkast");      // naam tot en met versie 1.3
-            try { if (Directory.Exists(old) && !Directory.Exists(Dir)) Directory.Move(old, Dir); } catch (Exception) { }
             try     // tot en met versie 1.6: een catalogus, op de laatst gebruikte plaats
             {
                 string last = File.Exists(LastFile) ? Catalog.NewName(File.ReadAllText(LastFile).Trim()) : null;
@@ -271,7 +269,7 @@ namespace MrIndex
             {
                 if (Keys != null) return Keys;
                 string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-                foreach (string n in new[] { "Mr.index-sleutels", "Mr.index-keys", "Mr.index-cles", "Schijfkast-sleutels" })
+                foreach (string n in new[] { "Mr.index-sleutels", "Mr.index-keys", "Mr.index-cles" })
                     if (Directory.Exists(Path.Combine(home, n))) return Path.Combine(home, n);
                 return Path.Combine(home, "Mr.index-" + Lang.T("sleutels"));
             }

@@ -24,8 +24,6 @@ Architecture: all
 Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0 (>= 4.6), python3-cryptography, pkexec | policykit-1
 Recommends: 7zip | p7zip-full
 Suggests: 7zip-rar | p7zip-rar
-Conflicts: schijfkast
-Replaces: schijfkast
 Installed-Size: $(du -sk "$D/usr" | cut -f1)
 Maintainer: boltsolusr <boltsolusr@users.noreply.github.com>
 Homepage: https://github.com/boltsolusr/mrindex
